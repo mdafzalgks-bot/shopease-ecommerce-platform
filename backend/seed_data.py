@@ -155,11 +155,13 @@ for idx, (name, cat_slug, desc, price, disc_price, stock, variants) in enumerate
             'price': price,
             'discount_price': disc_price,
             'stock': stock,
-            'is_active': True,
+          'is_active': True,
         }
     )
+    if product.image:
+        product.image.delete(save=False)
     img_file = make_product_image(name, cat_slug, f"product_{idx}.png")
-    product.image.save(f"product_{idx}.png", img_file, save=True)
+    product.image.save(f"product_{idx}.png", img_file, save=True))
 
     for sku, color, size, v_stock in variants:
         ProductVariant.objects.update_or_create(
