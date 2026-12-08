@@ -164,8 +164,9 @@ for idx, (name, cat_slug, desc, price, disc_price, stock, variants) in enumerate
     for sku, color, size, v_stock in variants:
         ProductVariant.objects.update_or_create(
             product=product,
-            sku=sku,
-            defaults={'color': color, 'size': size, 'stock': v_stock}
+            size=size or "Standard",
+            color=color or "Default",
+            defaults={"stock": v_stock},
         )
 
 Coupon.objects.update_or_create(
