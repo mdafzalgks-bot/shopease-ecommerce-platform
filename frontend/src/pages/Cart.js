@@ -6,11 +6,13 @@ const Cart = () => {
   const [items, setItems] = useState([]);
   const navigate = useNavigate();
 
-  const formatImageUrl = (imgPath) => {
-    if (!imgPath) return 'https://via.placeholder.com/80?text=No+Image';
-    if (imgPath.startsWith('http')) return imgPath;
-    return `http://127.0.0.1:8000${imgPath}`;
-  };
+ const API_ORIGIN = (process.env.REACT_APP_API_URL || 'http://127.0.0.1:8000/api').replace(/\/api\/?$/, '');
+
+const formatImageUrl = (imgPath) => {
+  if (!imgPath) return 'https://via.placeholder.com/200x150?text=No+Image';
+  if (imgPath.startsWith('http')) return imgPath;
+  return `${API_ORIGIN}${imgPath}`;
+};
 
   const fetchCart = () => {
     if (!localStorage.getItem('access_token')) {
