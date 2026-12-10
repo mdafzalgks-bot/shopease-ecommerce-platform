@@ -1,9 +1,43 @@
-from django.shortcuts import render
-
-# Create your views here.
 from rest_framework import generics, permissions
+from rest_framework.exceptions import AuthenticationFailed
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
+from rest_framework_simplejwt.views import TokenObtainPairView
 from .models import Address
 from .serializers import RegisterSerializer, UserProfileSerializer, AddressSerializer
+
+
+class UserTokenObtainPairSerializer(TokenObtainPairSerializer):
+    def validate(self, attrs):
+        data = super().validate(attrs)
+        data['user'] = {
+            'id': self.user.id,
+            'name': self.user.name,
+            'email': self.user.email,
+            'is_staff': self.user.is_staff,
+        }
+        return data
+
+
+class AdminTokenObtainPairSerializer(TokenObtainPairSerializer):
+    def validate(self, attrs):
+        data = super().validate(attrs)
+        if not self.user.is_staff:
+            raise AuthenticationFailed("Access denied. Only Admins can log in here.")
+        data['user'] = {
+            'id': self.user.id,
+            'name': self.user.name,
+            'email': self.user.email,
+            'is_staff': self.user.is_staff,
+        }
+        return data
+
+
+class UserLoginView(TokenObtainPairView):
+    serializer_class = UserTokenObtainPairSerializer
+
+
+class AdminLoginView(TokenObtainPairView):
+    serializer_class = AdminTokenObtainPairSerializer
 
 
 class RegisterView(generics.CreateAPIView):
